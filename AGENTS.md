@@ -36,6 +36,36 @@ Update this log automatically as each task progresses. Record the date and task 
 
 - Replaced Fraunces with Latinotype’s Recoleta Regular demo on the campaign and shopping heading accents. Matched the reference’s Poppins Light base and 40px / 32px responsive heading scale. Changed navigation, collection backgrounds and shopping panels to black or charcoal. The live preview served both verified font binaries and the updated styles. Production build, lint and shopping interaction checks passed. Playwright exited before rendering a viewport. Recoleta requires a commercial webfont licence for launch.
 
+- Started replacing the single-product hero with a brand introduction and three scroll-linked bottle and ingredient scenes.
+
+- Built the scroll-linked Oud Nocturne, White Tea and Vanilla Satin scenes with three bottles, nine independent ingredient cutouts and a shared photographic backdrop. Moved the hero copy, scent order, media references and collection link into the catalog data file.
+
+- Verified the production build, lint, forward and reverse scene changes, manual navigation, reduced-motion behavior, collection link and existing shopping interactions. Confirmed the running homepage includes all thirteen hero images and places category browsing directly after the sequence. Browser-based visual and scroll timing checks remain pending because Playwright and the preview browser could not start.
+
+- Started reworking the hero motion after feedback on the subtle fades. Building three ingredient paths with depth, a foreground handoff between bottles and stronger opening motion.
+
+- Implemented continuous, reversible motion with an oud orbit, a climbing citrus spiral and a floral opening. Reviewed sampled frames and adjusted the amber and lemon exits and final orchid placement. Added a pause control for ambient motion.
+
+- Verified the revised motion with a 73-frame artwork render, forward and reverse scroll tests, pause, reduced motion, navigation and shopping regressions. Production build and lint passed. The local homepage serves the new hero. Browser playback remains unverified because the two browser runners could not open.
+
+- Started the pinned navbar and reference-wordmark update. Reviewing the scroll-driven hero and anchor offsets alongside the masthead.
+
+- Pinned the black navbar below the scrolling announcement and added a compact scroll state. Set the header and footer wordmarks in locally hosted Montserrat Light, with two lines of widely tracked capitals. Adjusted hero and anchor clearance for the pinned bar.
+
+- Verified compact and expanded states, search while pinned, both wordmarks, hero motion and shopping interactions in component tests. Production build, lint and live HTML checks passed. Playwright failed to start and the browser host was unavailable, so the visual transition remains unverified.
+
+- Started simplifying the hero motion to slow rotation and checking the three scroll-linked fragrance transitions.
+
+- Replaced the individual flight paths and bottle glint with one ten-degree turn over 14 seconds. The scroll tour uses a longer interval per fragrance and a 1.2-second crossfade. Reduced-motion visitors can step through still scenes.
+
+- Verified forward and reverse fragrance changes, pause, arrow navigation, reduced motion and shopping interactions. The production build, lint and live markup checks passed. Playwright’s daemon exited before playback could be inspected.
+
+- Started adding bottle-size selection to the product cards and tracing variant pricing through the demo bag.
+
+- Added the same black-and-gold size control to collection cards, shelves, the spotlight and product details. The selected size follows a fragrance across views. Each size has its own bag quantity, price and subtotal contribution.
+
+- Verified 33 live homepage purchase controls and all three catalog shelves. Component checks passed for keyboard selection and cancellation, shared choices, variant prices, quantities and bag subtotals. Build and lint passed. Playwright and the in-app browser could not start for a visual check.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { BottlePurchase } from "./bottle-purchase";
+import { HouseHero } from "./house-hero";
 import { FragranceEdit, Photo, ProductCard } from "./fragrance-edits";
 import {
-  campaign,
   spotlight,
   edits,
   bestsellers,
@@ -55,6 +56,14 @@ function Icon({ name }: { name: IconName }) {
   );
 }
 
+function HouseWordmark() {
+  return (
+    <span className="house-wordmark" translate="no">
+      Nafeesathul<br /> Mariyam
+    </span>
+  );
+}
+
 const sections = [
   ["Shop fragrances", "#categories"],
   ["Scent families", "#families"],
@@ -77,11 +86,19 @@ export default function Home() {
   const [panel, setPanel] = useState<Panel>(null);
 
   const [query, setQuery] = useState("");
+  const [sizes, setSizes] = useState<Record<string, number>>({});
   const [bag, setBag] = useState<Record<string, number>>({});
+  const [pinned, setPinned] = useState(false);
+  const announcement = useRef<HTMLAnchorElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
 
-  const hero = useRef<HTMLElement>(null);
-  const count = Object.values(bag).reduce((sum, n) => sum + n, 0);
+  const lines = fragrances.flatMap(product =>
+    product.variants.filter(variant => bag[variant.sku] > 0).map(variant => ({
+      product, variant, quantity: bag[variant.sku],
+    })),
+  );
+  const count = lines.reduce((sum, line) => sum + line.quantity, 0);
+  const subtotal = lines.reduce((sum, line) => sum + line.variant.price * line.quantity, 0);
   const selected = typeof panel === "object" ? panel : null;
   const shelf =
     typeof panel === "string" && Object.hasOwn(shelves, panel)
@@ -93,6 +110,16 @@ export default function Home() {
       .toLowerCase()
       .includes(query.trim().toLowerCase()),
   );
+
+  useEffect(() => {
+    const banner = announcement.current;
+    if (!banner) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setPinned(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0);
+    });
+    observer.observe(banner);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -120,24 +147,7 @@ export default function Home() {
     document
       .querySelectorAll("[data-reveal]")
       .forEach((el) => observer.observe(el));
-    let frame = 0;
-    const move = () => {
-      if (frame || motion.matches) return;
-      frame = requestAnimationFrame(() => {
-        hero.current?.style.setProperty(
-          "--drift",
-          Math.min(window.scrollY * 0.12, 85) + "px",
-        );
-        frame = 0;
-      });
-    };
-    window.addEventListener("scroll", move, { passive: true });
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", move);
-
-      cancelAnimationFrame(frame);
-    };
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -165,88 +175,81 @@ export default function Home() {
       [id]: Math.max(0, (previous[id] ?? 0) + delta),
     }));
   }
-  function addProduct(product: Fragrance) {
-    changeQuantity(product.id, 1);
-    setPanel("bag");
+  function purchaseControls(product: Fragrance) {
+    const size = sizes[product.id] ?? product.defaultSize;
+    const selected = product.variants.find(variant => variant.size === size) ?? product.variants[0];
+    return (
+      <BottlePurchase
+        key={product.id}
+        product={product}
+        selected={selected}
+        onChoose={variant => setSizes(previous => ({ ...previous, [product.id]: variant.size }))}
+        onAdd={() => {
+          changeQuantity(selected.sku, 1);
+          setPanel("bag");
+        }}
+      />
+    );
+  }
+  function renderCard(product: Fragrance) {
+    return (
+      <ProductCard key={product.id} product={product} preview={setPanel}>
+        {purchaseControls(product)}
+      </ProductCard>
+    );
   }
   return (
     <>
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <a className="announcement" href="#featured">
+      <a id="top" ref={announcement} className="announcement" href="#featured">
         Just arrived · Saffron Dusk <span aria-hidden="true">⟶</span>
       </a>
-      <header className="masthead">
-        <button
-          className="mobile icon"
-          aria-label="Open navigation"
-          onClick={() => setPanel("menu")}
-        >
-          <Icon name="menu" />
-        </button>
-        <nav aria-label="Main navigation">
-          {sections.map(([label, href]) => (
-            <a key={href} href={href}>
-              {label}
-            </a>
-          ))}
-        </nav>
-        <a className="brand" href="#main" aria-label="Nafeesathul Mariyam home">
-          <Image src="/house-icon.png" alt="" width={36} height={29} />
-          <span className="house-wordmark">Nafeesathul Mariyam</span>
-        </a>
-        <div className="tools">
+      <header className="masthead" data-pinned={pinned}>
+        <div className="masthead-bar">
           <button
-            className="icon"
-            aria-label="Search fragrances"
-            onClick={() => {
-              setQuery("");
-              setPanel("search");
-            }}
+            className="mobile icon"
+            aria-label="Open navigation"
+            onClick={() => setPanel("menu")}
           >
-            <Icon name="search" />
+            <Icon name="menu" />
           </button>
-          <button
-            className="icon bag"
-            aria-label={`Open bag, ${count} items`}
-            onClick={() => setPanel("bag")}
-          >
-            <Icon name="bag" />
-            {count > 0 && <b>{count}</b>}
-          </button>
+          <nav aria-label="Main navigation">
+            {sections.map(([label, href]) => (
+              <a key={href} href={href}>
+                {label}
+              </a>
+            ))}
+          </nav>
+          <a className="brand" href="#top" aria-label="Nafeesathul Mariyam home">
+            <Image src="/house-icon.png" alt="" width={36} height={29} />
+            <HouseWordmark />
+          </a>
+          <div className="tools">
+            <button
+              className="icon"
+              aria-label="Search fragrances"
+              onClick={() => {
+                setQuery("");
+                setPanel("search");
+              }}
+            >
+              <Icon name="search" />
+            </button>
+            <button
+              className="icon bag"
+              aria-label={`Open bag, ${count} items`}
+              onClick={() => setPanel("bag")}
+            >
+              <Icon name="bag" />
+              {count > 0 && <b>{count}</b>}
+            </button>
+          </div>
         </div>
       </header>
       <main id="main">
-        <section ref={hero} className="hero" aria-labelledby="campaign-title">
-          <div className="hero-art">
-            <Photo
-              src="/fragrances/nocturne-campaign.webp"
-              alt="Oud Nocturne in amber glass set against black stone and gold silk"
-              sizes="100vw"
-              priority
-            />
-          </div>
-          <div className="hero-copy">
-            <p className="overline">Eau de parfum</p>
-            <h1 id="campaign-title">
-              Oud <span className="heading-accent">Nocturne</span>
-            </h1>
-            <p className="hero-notes">
-              Black pepper · Smoked oud · Golden amber
-            </p>
-            <button className="cta light" onClick={() => setPanel(campaign)}>
-              Shop Oud Nocturne <Icon name="arrow" />
-            </button>
-          </div>
-          <a
-            className="hero-next"
-            href="#categories"
-            aria-label="Scroll to shopping categories"
-          >
-            <Icon name="down" />
-          </a>
-        </section>
+        <HouseHero />
         <section
           id="categories"
           className="category-section wrap"
@@ -311,12 +314,7 @@ export default function Home() {
             <p className="overline">New in</p>
             <h2 id="featured-title">{spotlight.name}</h2>
             <p>{spotlight.notes.join(" · ")}</p>
-            <p className="product-spec">
-              {spotlight.size} ml <span> / </span> AED {spotlight.price}
-            </p>
-            <button className="cta" onClick={() => addProduct(spotlight)}>
-              Add to bag <Icon name="bag" />
-            </button>
+            {purchaseControls(spotlight)}
           </div>
         </section>
         <section
@@ -345,7 +343,7 @@ export default function Home() {
           </div>
         </section>
         {edits.map((edit) => (
-          <FragranceEdit key={edit.id} edit={edit} preview={setPanel} />
+          <FragranceEdit key={edit.id} edit={edit} renderCard={renderCard} />
         ))}
         <section className="community wrap" aria-labelledby="community-title">
           <h2 id="community-title" data-reveal>
@@ -363,9 +361,9 @@ export default function Home() {
       </main>
       <footer>
         <div className="footer-grid">
-          <a className="footer-brand" href="#main">
+          <a className="footer-brand" href="#top" aria-label="Nafeesathul Mariyam home">
             <Image src="/house-icon.png" alt="" width={64} height={50} />
-            <span className="house-wordmark">Nafeesathul Mariyam</span>
+            <HouseWordmark />
           </a>
           <div>
             <h3>Perfumes</h3>
@@ -443,19 +441,14 @@ export default function Home() {
                   </div>
                 ))}
               </dl>
-              <button className="cta" onClick={() => addProduct(selected)}>
-                Add {selected.size} ml to bag · AED {selected.price}{" "}
-                <Icon name="arrow" />
-              </button>
+              {purchaseControls(selected)}
             </>
           )}
           {shelf && (
             <>
               <h2>{shelf}</h2>
               <div className="shelf-grid">
-                {shelves[shelf].map((p) => (
-                  <ProductCard key={p.id} product={p} preview={setPanel} />
-                ))}
+                {shelves[shelf].map(renderCard)}
               </div>
             </>
           )}
@@ -507,36 +500,27 @@ export default function Home() {
                 <p>Your bag is empty.</p>
               ) : (
                 <>
-                  {fragrances
-                    .filter((p) => bag[p.id] > 0)
-                    .map((p) => (
-                      <div className="bag-item" key={p.id}>
-                        <strong>{p.name}</strong>
-                        <span>AED {p.price * bag[p.id]}</span>
-                        <div>
-                          <button
-                            aria-label={`Remove one ${p.name}`}
-                            onClick={() => changeQuantity(p.id, -1)}
-                          >
-                            −
-                          </button>{" "}
-                          {bag[p.id]}{" "}
-                          <button
-                            aria-label={`Add one ${p.name}`}
-                            onClick={() => changeQuantity(p.id, 1)}
-                          >
-                            +
-                          </button>
-                        </div>
+                  {lines.map(({ product, variant, quantity }) => (
+                    <div className="bag-item" key={variant.sku}>
+                      <div>
+                        <strong>{product.name}</strong>
+                        <small>{variant.size} ml · AED {variant.price} each</small>
                       </div>
-                    ))}
-                  <p>
-                    Subtotal · AED{" "}
-                    {fragrances.reduce(
-                      (sum, p) => sum + p.price * (bag[p.id] || 0),
-                      0,
-                    )}
-                  </p>
+                      <span>AED {variant.price * quantity}</span>
+                      <div>
+                        <button
+                          aria-label={`Remove one ${product.name}, ${variant.size} ml`}
+                          onClick={() => changeQuantity(variant.sku, -1)}
+                        >−</button>{" "}
+                        {quantity}{" "}
+                        <button
+                          aria-label={`Add one ${product.name}, ${variant.size} ml`}
+                          onClick={() => changeQuantity(variant.sku, 1)}
+                        >+</button>
+                      </div>
+                    </div>
+                  ))}
+                  <p>Subtotal · AED {subtotal}</p>
                   <p className="demo">Demo bag. No payment is collected.</p>
                 </>
               )}

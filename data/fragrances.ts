@@ -1,10 +1,16 @@
 // Fictional house fragrances and AED prices for the storefront demo.
+export type BottleVariant = {
+  sku: string;
+  size: number;
+  price: number;
+};
+
 export type Fragrance = {
   id: string;
   name: string;
   family: string;
-  price: number;
-  size: number;
+  defaultSize: number;
+  variants: BottleVariant[];
   notes: [string, string, string];
   image: string;
 };
@@ -20,8 +26,12 @@ function perfume(
     id,
     name,
     family,
-    price,
-    size: 75,
+    defaultSize: 75,
+    variants: [
+      { sku: id + "-50", size: 50, price: Math.round(price * 0.75 / 5) * 5 },
+      { sku: id + "-75", size: 75, price },
+      { sku: id + "-100", size: 100, price: Math.round(price * 1.25 / 5) * 5 },
+    ],
     notes,
     image: `/fragrances/${id}.webp`,
   };
@@ -106,7 +116,50 @@ const bottles = {
 };
 
 export const fragrances = Object.values(bottles);
-export const campaign = bottles.oud;
+
+type HeroScene = {
+  fragrance: Fragrance;
+  bottleImage: string;
+  noteImages: [string, string, string];
+};
+
+export const houseHero = {
+  title: "Our house,",
+  accent: "in notes.",
+  introduction:
+    "We compose our perfumes around the character of each ingredient. Explore three scents from our collection.",
+  action: { label: "Explore our fragrances", href: "#categories" },
+  backgroundImage: "/fragrances/hero/atelier-light.webp",
+  scenes: [
+    {
+      fragrance: bottles.oud,
+      bottleImage: "/fragrances/hero/oud-bottle.webp",
+      noteImages: [
+        "/fragrances/hero/black-pepper.webp",
+        "/fragrances/hero/oud-wood.webp",
+        "/fragrances/hero/amber-resin.webp",
+      ],
+    },
+    {
+      fragrance: bottles.tea,
+      bottleImage: "/fragrances/hero/tea-bottle.webp",
+      noteImages: [
+        "/fragrances/hero/lemon-peel.webp",
+        "/fragrances/hero/tea-leaves.webp",
+        "/fragrances/hero/soft-musk.webp",
+      ],
+    },
+    {
+      fragrance: bottles.vanilla,
+      bottleImage: "/fragrances/hero/vanilla-bottle.webp",
+      noteImages: [
+        "/fragrances/hero/pink-pepper.webp",
+        "/fragrances/hero/vanilla-orchid.webp",
+        "/fragrances/hero/tonka.webp",
+      ],
+    },
+  ] as HeroScene[],
+};
 export const spotlight = bottles.saffron;
 export const bestsellers = [
   bottles.oud,

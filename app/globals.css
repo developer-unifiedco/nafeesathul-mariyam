@@ -23,9 +23,9 @@
   font-display: swap;
 }
 @font-face {
-  font-family: "House Bodoni";
-  src: url("/fonts/bodoni-moda-wordmark.woff2") format("woff2");
-  font-weight: 500;
+  font-family: "House Montserrat";
+  src: url("/fonts/montserrat-light-wordmark.woff2") format("woff2");
+  font-weight: 300;
   font-display: swap;
 }
 :root {
@@ -38,6 +38,9 @@
   --line: #403d35;
   --pad: max(48px, calc((100vw - 1344px) / 2));
   --gap: 16px;
+  --masthead-height: 76px;
+  --masthead-compact: 56px;
+  --announcement-height: 30px;
   color-scheme: dark;
 }
 * {
@@ -45,6 +48,7 @@
 }
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--masthead-compact) + 8px);
 }
 body {
   margin: 0;
@@ -129,28 +133,43 @@ svg {
   gap: 12px;
   justify-content: center;
   align-items: center;
-  min-height: 30px;
+  min-height: var(--announcement-height);
   background: #191815;
   color: #f7dfa6;
   font-size: 12px;
   letter-spacing: 0.02em;
 }
 .masthead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: var(--masthead-height);
+  pointer-events: none;
+}
+.masthead-bar {
+  pointer-events: auto;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 12px;
-  min-height: 68px;
+  height: var(--masthead-height);
   padding: 0 var(--pad);
   background: #090909;
   border-bottom: 1px solid var(--line);
+  transition: height 260ms cubic-bezier(.22, 1, .36, 1), box-shadow 260ms ease-out;
+}
+.masthead[data-pinned="true"] .masthead-bar {
+  height: var(--masthead-compact);
+  box-shadow: 0 4px 16px #0005;
+}
+.masthead[data-pinned="true"] .house-wordmark {
+  transform: scale(.91);
 }
 .masthead nav,
 .tools,
 .brand,
 .cta,
 .footer-brand,
-.hero-next,
 .icon,
 .row {
   display: flex;
@@ -167,7 +186,8 @@ footer button:hover {
   text-underline-offset: 4px;
 }
 .brand {
-  color: #f1dfb7;
+  color: #fffaf1;
+  min-height: 44px;
   gap: 9px;
   justify-content: center;
 }
@@ -176,12 +196,15 @@ footer button:hover {
   object-fit: contain;
 }
 .house-wordmark {
-  font:
-    500 clamp(18px, 2vw, 32px) / 1.12 "House Bodoni",
-    Georgia,
-    serif;
-  letter-spacing: 0.045em;
+  font: 300 clamp(15px, 1.4vw, 21px)/1.22 "House Montserrat", Arial, sans-serif;
+  letter-spacing: .24em;
+  padding-left: .24em;
   text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+}
+.brand .house-wordmark {
+  transition: transform 260ms cubic-bezier(.22, 1, .36, 1);
 }
 .tools {
   justify-self: end;
@@ -208,50 +231,11 @@ footer button:hover {
   color: var(--ink);
   font-size: 10px;
 }
-.hero {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  align-items: center;
-  min-height: 420px;
-  height: clamp(455px, 41.7vw, 800px);
-  overflow: hidden;
-  background: #13110e;
-  color: white;
-}
-.hero-art,
-.hero-art img {
-  position: absolute;
-  inset: 0;
-}
-.hero-art {
-  z-index: -1;
-  transform: translateY(var(--drift, 0)) scale(1.04);
-}
-.hero-art img {
-  object-fit: cover;
-  object-position: 64% center;
-}
-.hero-copy {
-  padding: 28px var(--pad);
-  animation: arrive 0.75s ease-out both;
-}
 .overline {
   text-transform: uppercase;
   letter-spacing: 0.18em;
   font-size: 11px;
   font-weight: 500;
-}
-.hero .overline {
-  color: var(--gold);
-}
-.hero h1 {
-  font-size: var(--heading-size);
-  margin: 12px 0 16px;
-}
-.hero-notes {
-  font-size: 14px;
-  color: #f1e8d8;
 }
 .cta {
   display: inline-flex;
@@ -275,28 +259,6 @@ footer button:hover {
 .cta:active,
 .product:active {
   transform: scale(0.985);
-}
-.cta.light {
-  background: linear-gradient(105deg, #fff2, #fff0), #15151575;
-  color: white;
-}
-.cta.light:hover {
-  background: #3e3626;
-  border-color: var(--gold);
-}
-.hero .cta {
-  margin-top: 26px;
-}
-.hero-next {
-  position: absolute;
-  bottom: 24px;
-  right: var(--pad);
-  width: 42px;
-  height: 42px;
-  justify-content: center;
-  border: 1px solid #fff8;
-  border-radius: 100%;
-  background: #0003;
 }
 .wrap,
 .edit {
@@ -366,12 +328,9 @@ footer button:hover {
   font-size: 20px;
   line-height: 1.5;
 }
-.product-spec {
-  margin: 20px 0;
-}
-.product-spec span {
-  color: #90754a;
-  padding: 0 5px;
+.spotlight-copy .bottle-purchase {
+  margin-top: 22px;
+  max-width: 300px;
 }
 .family-tiles {
   display: grid;
@@ -442,6 +401,84 @@ footer button:hover {
   text-align: left;
   align-self: start;
 }
+.product-preview {
+  width: 100%;
+  display: block;
+  text-align: inherit;
+}
+.bottle-purchase {
+  display: grid;
+  width: 100%;
+  gap: 6px;
+  margin-top: 6px;
+}
+.size-trigger,
+.purchase-add,
+.size-menu [role="option"] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.size-trigger {
+  color: var(--text);
+  border-bottom: 1px solid #72634c;
+}
+.size-trigger svg {
+  width: 13px;
+  height: 13px;
+  color: var(--gold);
+  transition: transform 180ms ease-out;
+}
+.size-trigger[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.size-price {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: 11px;
+}
+.purchase-add {
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid #72634c;
+  background: #191711;
+  color: #f5e6c5;
+}
+.purchase-add:hover,
+.size-trigger:hover {
+  background: #28241d;
+  border-color: var(--gold);
+}
+.size-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 4px;
+  max-height: 50dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #806e50;
+  background: #191815;
+  color: var(--text);
+  box-shadow: 0 8px 24px #0006;
+  transform-origin: top;
+}
+.size-menu[data-above="true"] { transform-origin: bottom; }
+.size-menu:popover-open { animation: unfold-size 180ms cubic-bezier(.2,.8,.2,1); }
+.size-trigger:focus-visible + .size-menu:popover-open { animation: none; }
+@keyframes unfold-size {
+  from { opacity: 0; transform: scaleY(.93); }
+  to { opacity: 1; transform: scaleY(1); }
+}
+.size-menu [role="option"] { cursor: pointer; }
+.size-menu [data-highlighted="true"] { background: #343027; }
+.size-check { width: 12px; color: var(--gold); }
+.bag-item small { display: block; }
 .bottle {
   aspect-ratio: 1/1.05;
 }
@@ -494,7 +531,7 @@ footer button:hover {
     transform: none;
   }
 }
-.product:focus-visible .quick {
+.product-preview:focus-visible .quick {
   opacity: 1;
   transform: none;
 }
@@ -588,6 +625,11 @@ footer button:hover {
   display: flex;
   flex-direction: column;
 }
+.edit-floral .product:first-child .product-preview {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
 .edit-floral .product:first-child .bottle {
   flex: 1;
   width: 100%;
@@ -634,12 +676,17 @@ footer button:hover {
   background: var(--line);
 }
 .edit-date-night .product {
-  display: flex;
-  align-items: center;
+  display: grid;
+  align-content: space-between;
   padding: 10px;
   gap: 10px;
   background: var(--ink);
   height: 100%;
+}
+.edit-date-night .product-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 .edit-date-night .bottle {
   width: 40%;
@@ -715,8 +762,6 @@ footer {
   gap: 16px;
 }
 .footer-brand .house-wordmark {
-  max-width: 12ch;
-  line-height: 1.2;
   color: #f1d99c;
 }
 .footer-grid h3 {
@@ -907,8 +952,9 @@ dialog[open] {
   .masthead .mobile {
     display: flex;
   }
-  .masthead {
-    min-height: 65px;
+  :root {
+    --masthead-height: 66px;
+    --masthead-compact: 52px;
   }
   .edit-date-night .edit-products {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -918,7 +964,7 @@ dialog[open] {
   }
 }
 @media (max-width: 720px) {
-  .masthead {
+  .masthead-bar {
     padding: 0 10px;
     gap: 2px;
   }
@@ -926,7 +972,7 @@ dialog[open] {
     gap: 5px;
   }
   .house-wordmark {
-    font-size: clamp(14px, 3.8vw, 23px);
+    font-size: clamp(13px, 3.3vw, 17px);
   }
   .brand img {
     width: 25px;
@@ -938,37 +984,6 @@ dialog[open] {
   .announcement {
     min-height: 30px;
     font-size: 10px;
-  }
-  .hero {
-    height: clamp(425px, 72svh, 640px);
-    min-height: 425px;
-    align-items: end;
-  }
-  .hero-art {
-    background: #100d09;
-  }
-  .hero-art img {
-    height: 73% !important;
-    object-position: 80% 50%;
-  }
-  .hero-art:after {
-    content: "";
-    position: absolute;
-    inset: 48% 0 0;
-    background: linear-gradient(0deg, #100d09 57%, transparent);
-  }
-  .hero-copy {
-    position: relative;
-    padding-bottom: 28px;
-  }
-  .hero h1 {
-    margin: 10px 0 14px;
-  }
-  .hero .cta {
-    margin-top: 16px;
-  }
-  .hero-next {
-    bottom: 35px;
   }
   .tile-photo {
     margin-bottom: 8px;
@@ -1078,9 +1093,6 @@ dialog[open] {
     align-items: center;
     margin-bottom: 20px;
   }
-  .footer-brand .house-wordmark {
-    max-width: none;
-  }
   .footer-brand img {
     width: 38px;
     height: auto;
@@ -1091,16 +1103,13 @@ dialog[open] {
     display: block;
     padding: 8px;
   }
+  .edit-date-night .product-preview {
+    display: block;
+  }
   .edit-date-night .bottle {
     max-width: none;
     width: 100%;
     aspect-ratio: 1.4;
-  }
-  .hero-notes {
-    max-width: 26ch;
-  }
-  .hero-next {
-    right: 16px;
   }
   .sheet {
     padding: 15px 18px 25px;
@@ -1115,9 +1124,6 @@ dialog[open] {
   *:after {
     animation: none !important;
     transition: none !important;
-  }
-  .hero-art {
-    transform: none;
   }
 }
 

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Image from "next/image";
 import type { Edit, Fragrance } from "@/data/fragrances";
 
@@ -27,37 +28,41 @@ export function Photo({
 export function ProductCard({
   product,
   preview,
+  children,
 }: {
   product: Fragrance;
   preview: (product: Fragrance) => void;
+  children: ReactNode;
 }) {
   return (
-    <button
-      type="button"
-      className="product"
-      onClick={() => preview(product)}
-      aria-label={`View ${product.name}, AED ${product.price}`}
-    >
-      <span className="bottle">
-        <Photo src={product.image} />
-        <span className="quick" aria-hidden="true">
-          ↗
+    <article className="product">
+      <button
+        type="button"
+        className="product-preview"
+        onClick={() => preview(product)}
+        aria-label={`View ${product.name}`}
+      >
+        <span className="bottle">
+          <Photo src={product.image} />
+          <span className="quick" aria-hidden="true">
+            ↗
+          </span>
         </span>
-      </span>
-      <span className="product-info">
-        <strong>{product.name}</strong>
-        <span>AED {product.price}</span>
-      </span>
-    </button>
+        <span className="product-info">
+          <strong>{product.name}</strong>
+        </span>
+      </button>
+      {children}
+    </article>
   );
 }
 
 export function FragranceEdit({
   edit,
-  preview,
+  renderCard,
 }: {
   edit: Edit;
-  preview: (product: Fragrance) => void;
+  renderCard: (product: Fragrance) => ReactNode;
 }) {
   const editorial = [
     "for-him",
@@ -83,9 +88,7 @@ export function FragranceEdit({
           <h2 id={edit.id + "-title"}>{edit.name}</h2>
         </div>
         <div className="edit-products" data-reveal>
-          {edit.products.map((p) => (
-            <ProductCard key={p.id} product={p} preview={preview} />
-          ))}
+          {edit.products.map(renderCard)}
         </div>
       </div>
     </section>
